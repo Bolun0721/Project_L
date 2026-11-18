@@ -1,0 +1,8 @@
+/**
+ * 自托管字体（SIL OFL 1.1，随包附带许可证）：
+ * - Saira Variable：拉丁字母与数字的宽体几何字，含宽度轴 50–125
+ * - Noto Sans SC：中文黑体，字重 100–900
+ * fontsource 按 unicode-range 切片，页面只下载用到的字。
+ */
+@import '@fontsource-variable/saira/standard.css';
+@import '@fontsource-variable/noto-sans-sc/wght.css';
