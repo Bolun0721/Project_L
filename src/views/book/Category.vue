@@ -1,6 +1,5 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
 import PageHead from '@/components/PageHead.vue'
 import EmptyBlock from '@/components/EmptyBlock.vue'
 import { getCategories, addCategory, updateCategory, deleteCategory } from '@/api/category'
@@ -67,7 +66,8 @@ async function remove(row) {
     await ElMessageBox.confirm(`删除「${row.name}」后不可恢复。`, '删除这个分类？', {
       confirmButtonText: '删除',
       cancelButtonText: '取消',
-      type: 'warning'
+      type: 'warning',
+      confirmButtonClass: 'ef-msg-danger'
     })
   } catch {
     return

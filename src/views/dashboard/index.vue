@@ -1,6 +1,5 @@
-<script setup>
+﻿<script setup>
 import { computed, onMounted, ref } from 'vue'
-import { ElMessage } from 'element-plus'
 import PageHead from '@/components/PageHead.vue'
 import TrendBars from '@/components/TrendBars.vue'
 import StateTag from '@/components/StateTag.vue'

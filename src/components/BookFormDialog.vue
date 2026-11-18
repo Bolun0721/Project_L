@@ -1,6 +1,5 @@
-<script setup>
+﻿<script setup>
 import { computed, reactive, ref, watch } from 'vue'
-import { ElMessage } from 'element-plus'
 import { useBookStore } from '@/stores/book'
 
 const props = defineProps({

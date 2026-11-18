@@ -1,7 +1,6 @@
-<script setup>
+﻿<script setup>
 import { onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
 import { health } from '@/api/auth'
 import { getPublicStats } from '@/api/stats'
 import { useUserStore } from '@/stores/user'

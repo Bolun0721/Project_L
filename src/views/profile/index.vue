@@ -1,6 +1,5 @@
-<script setup>
+﻿<script setup>
 import { computed, onMounted, ref } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
 import PageHead from '@/components/PageHead.vue'
 import StateTag from '@/components/StateTag.vue'
 import { useUserStore } from '@/stores/user'
@@ -42,7 +41,7 @@ async function reset() {
     await ElMessageBox.confirm(
       '演示数据会恢复到初始状态：新增的图书、读者与借阅记录都会消失，登录账号不受影响。',
       '重置演示数据？',
-      { confirmButtonText: '重置', cancelButtonText: '取消', type: 'warning' }
+      { confirmButtonText: '重置', cancelButtonText: '取消', type: 'warning', confirmButtonClass: 'ef-msg-danger' }
     )
   } catch {
     return

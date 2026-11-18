@@ -1,6 +1,5 @@
-<script setup>
+﻿<script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
-import { ElMessage } from 'element-plus'
 import PageHead from '@/components/PageHead.vue'
 import StateTag from '@/components/StateTag.vue'
 import EmptyBlock from '@/components/EmptyBlock.vue'

@@ -1,6 +1,5 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
 import PageHead from '@/components/PageHead.vue'
 import StateTag from '@/components/StateTag.vue'
 import BookFormDialog from '@/components/BookFormDialog.vue'
@@ -59,7 +58,7 @@ async function remove(row) {
     await ElMessageBox.confirm(
       `《${row.title}》将被永久删除，该书的历史借阅记录会保留。`,
       '删除这本书？',
-      { confirmButtonText: '删除', cancelButtonText: '取消', type: 'warning' }
+      { confirmButtonText: '删除', cancelButtonText: '取消', type: 'warning', confirmButtonClass: 'ef-msg-danger' }
     )
   } catch {
     return

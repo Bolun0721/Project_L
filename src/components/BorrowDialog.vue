@@ -1,6 +1,5 @@
-<script setup>
+﻿<script setup>
 import { computed, reactive, ref, watch } from 'vue'
-import { ElMessage } from 'element-plus'
 import { getBooks } from '@/api/book'
 import { getReaders } from '@/api/reader'
 import { useBorrowStore } from '@/stores/borrow'

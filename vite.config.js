@@ -1,11 +1,32 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import AutoImport from 'unplugin-auto-import/vite'
+import Components from 'unplugin-vue-components/vite'
+import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 import { fileURLToPath, URL } from 'node:url'
+
+// importStyle: false：组件样式不随组件自动注入，改为在 main.js 里按固定顺序引入一次。
+// 原因：自动注入的样式属于各路由 chunk，加载顺序晚于本项目样式，会把主题覆盖打乱
+// （分页器、输入框这类"同权重"规则会被 Element 默认样式盖回去）。
+const elementResolver = () => ElementPlusResolver({ importStyle: false })
 
 export default defineConfig({
   // 部署在域名根目录；若放到子路径，改这里并同步 router 的 base
   base: '/',
-  plugins: [vue()],
+  plugins: [
+    vue(),
+    // Element Plus 按需导入：只有用到的组件/函数进入打包结果
+    AutoImport({
+      resolvers: [elementResolver()],
+      dts: false
+    }),
+    Components({
+      resolvers: [elementResolver()],
+      dts: false,
+      // v-loading 等指令也按需注册
+      directives: true
+    })
+  ],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) }
   },

@@ -1,9 +1,14 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
-import ElementPlus from 'element-plus'
-import zhCn from 'element-plus/es/locale/lang/zh-cn'
 
+/**
+ * 样式顺序（很重要）：
+ *   1. Element Plus 基础样式：组件 JS 是按需的，但样式统一引入一次，
+ *      保证它排在本项目覆盖之前——顺序乱掉的话，分页器、输入框这类
+ *      "同权重"规则会被 Element 默认样式盖回去。
+ *   2. 本项目：字体 → 设计套件 → Element 主题映射 → 版式。
+ */
 import 'element-plus/dist/index.css'
 import './styles/fonts.css'
 import './styles/endfield.css'
@@ -24,5 +29,4 @@ app.use(pinia)
 useUiStore(pinia).apply()
 
 app.use(router)
-app.use(ElementPlus, { locale: zhCn })
 app.mount('#app')

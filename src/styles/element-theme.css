@@ -540,11 +540,22 @@
   font-size: 13px;
 }
 
-/* 必填星号不抢红色：红色只给删除 */
-.el-form .el-form-item.is-required > .el-form-item__label::before,
-.el-form .el-form-item.is-required.asterisk-left > .el-form-item__label::before,
-.el-form .el-form-item.is-required > .el-form-item__label-wrap > .el-form-item__label::before {
+/* 必填星号不抢红色：红色只给删除（Element 的规则用 :not() 抬了权重，这里按同款选择器再抬一层） */
+.el-form .el-form-item.is-required:not(.is-no-asterisk).asterisk-left > .el-form-item__label::before,
+.el-form .el-form-item.is-required:not(.is-no-asterisk).asterisk-left > .el-form-item__label-wrap > .el-form-item__label::before {
   color: var(--ef-ink-2);
+}
+
+/* 分页在 is-background 模式下，Element 的权重比通用规则高，这里补一条 */
+.el-pagination.is-background .el-pager li,
+.el-pagination.is-background .btn-prev,
+.el-pagination.is-background .btn-next {
+  border-radius: 0;
+}
+
+.el-pagination.is-background .el-pager li.is-active {
+  background: var(--ef-ink);
+  color: var(--ef-panel);
 }
 
 .el-form-item__error .el-icon,
@@ -619,6 +630,29 @@
 
 .el-message-box__header {
   padding: 1.4rem 1.5rem 0.6rem;
+}
+
+/* 确认框不带状态图标：这里不用红/橙图标，"要看一眼"交给黄色页签和按钮层级 */
+.el-message-box__status {
+  display: none;
+}
+
+/* 删除确认：确认按钮是红字红擦入，其他确认框保持墨底 */
+.el-message-box .ef-msg-danger.el-button--primary {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--ef-danger) 45%, transparent);
+  color: var(--ef-danger);
+}
+
+.el-message-box .ef-msg-danger.el-button--primary::before {
+  background: var(--ef-danger);
+}
+
+.el-message-box .ef-msg-danger.el-button--primary:hover,
+.el-message-box .ef-msg-danger.el-button--primary:focus-visible {
+  background: transparent;
+  border-color: var(--ef-danger);
+  color: var(--ef-panel);
 }
 
 .el-message-box__title {
