@@ -33,7 +33,8 @@
   font-family: var(--ef-font-ui);
   font-size: var(--ef-t-field);
   font-stretch: var(--ef-wide);
-  color: var(--ef-panel);
+  /* 命令栏两套主题都是深色底，字也固定用浅色 */
+  color: #ededed;
 }
 
 .cmdbar-user .who {
@@ -68,18 +69,36 @@
 /* 窄屏时命令栏只留导航和两个按钮 */
 @media (max-width: 720px) {
   .ef-cmdbar {
-    gap: 0 0.75rem;
-    padding-inline: 0.9rem;
+    flex-wrap: nowrap;
+    gap: 0 0.5rem;
+    padding-inline: 0.75rem;
+    align-items: stretch;
   }
   .ef-cmdbar .brand {
-    font-size: 12px;
+    font-size: 11px;
+    gap: 0.4rem;
+    flex: none;
   }
   .ef-cmdbar .seal {
-    width: 1.9rem;
-    height: 1.9rem;
-    font-size: 1.05rem;
+    width: 1.8rem;
+    height: 1.8rem;
+    font-size: 1rem;
+  }
+  /* 导航一行横滑，不换行堆成三排 */
+  .ef-cmdbar nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-right: auto;
+    padding-right: 0.75rem;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 14px), transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 14px), transparent 100%);
+  }
+  .ef-cmdbar nav::-webkit-scrollbar {
+    display: none;
   }
   .ef-cmdbar nav a {
+    flex: none;
     min-height: 2.9rem;
     padding: 0.3rem 0.7rem 0.3rem 0.55rem;
     font-size: 13px;
@@ -87,14 +106,36 @@
   .ef-cmdbar nav a small {
     font-size: 9px;
   }
+  .ef-cmdbar .util {
+    flex: none;
+  }
   .cmdbar-user .who {
     display: none;
   }
   .cmdbar-user {
-    gap: 0.45rem;
+    gap: 0.4rem;
   }
   .app-main {
     padding-bottom: 2.5rem;
+  }
+  /* 页头：标题占满一行，动作按钮排到下面 */
+  .page-head {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+  .page-head .ef-head {
+    margin-bottom: 0.9rem;
+  }
+  .page-head .ef-head::after {
+    display: none;
+  }
+  .page-head .ef-head h1 {
+    flex-wrap: wrap;
+    gap: 0.2rem 0.6rem;
+  }
+  .page-head-actions {
+    padding-bottom: 1.1rem;
+    justify-content: flex-start;
   }
 }
 

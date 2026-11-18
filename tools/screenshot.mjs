@@ -40,7 +40,7 @@ const shots = [
   { name: '07-categories', path: '/book/category', auth: true, w: 1440, h: 900 },
   { name: '08-profile', path: '/profile', auth: true, w: 1440, h: 1080 },
   { name: '09-dashboard-dark', path: '/dashboard', auth: true, w: 1440, h: 1180, theme: 'dark' },
-  { name: '10-books-mobile', path: '/book/list', auth: true, w: 420, h: 900 }
+  { name: '10-dashboard-mobile', path: '/dashboard', auth: true, w: 420, h: 1100 }
 ]
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
