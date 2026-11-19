@@ -289,6 +289,12 @@
   padding: 10px 0;
 }
 
+/* Element 用 .el-table th.el-table__cell.is-leaf 组合压了权重，表头这条墨线要单独抬一层 */
+.el-table thead th.el-table__cell.is-leaf,
+.el-table thead th.el-table__cell {
+  border-bottom: 1px solid var(--ef-ink);
+}
+
 .el-table th.el-table__cell > .cell {
   /* 中文表头不加字距；英文眉标放在页头与看板标题上 */
   font-size: 12px;
