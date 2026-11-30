@@ -1,4 +1,4 @@
-﻿# 依赖与构建产物
+# 依赖与构建产物
 node_modules/
 .npm-cache/
 .tmp-build/
@@ -30,10 +30,10 @@ Thumbs.db
 .tmp-*
 *.tsbuildinfo
 
-# �������ɵ��м����
+# 报告生成的中间产物
 docs/_assets/adapter.bundle.mjs
 docs/_template-structure.txt
 .dsh-office-*/
 
-# ���������������Ŀ�������ڱ��ֿ⣩
+# 工作区里的其他项目（不属于本仓库）
 WhaleArks/
