@@ -29,3 +29,10 @@ Thumbs.db
 .env.*.local
 .tmp-*
 *.tsbuildinfo
+
+# 报告生成的中间产物
+docs/_assets/adapter.bundle.mjs
+docs/_template-structure.txt.dsh-office-*/
+
+# 工作区里的其他项目（不属于本仓库）
+WhaleArks/
