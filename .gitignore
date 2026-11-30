@@ -1,4 +1,4 @@
-# ä¾èµ–ä¸æ„å»ºäº§ç‰©
+ï»¿# ä¾èµ–ä¸æ„å»ºäº§ç‰©
 node_modules/
 .npm-cache/
 .tmp-build/
@@ -30,9 +30,10 @@ Thumbs.db
 .tmp-*
 *.tsbuildinfo
 
-# ±¨¸æÉú³ÉµÄÖĞ¼ä²úÎï
+# ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Éµï¿½ï¿½Ğ¼ï¿½ï¿½ï¿½ï¿½
 docs/_assets/adapter.bundle.mjs
-docs/_template-structure.txt.dsh-office-*/
+docs/_template-structure.txt
+.dsh-office-*/
 
-# ¹¤×÷ÇøÀïµÄÆäËûÏîÄ¿£¨²»ÊôÓÚ±¾²Ö¿â£©
+# ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú±ï¿½ï¿½Ö¿â£©
 WhaleArks/
