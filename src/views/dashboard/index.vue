@@ -1,4 +1,4 @@
-﻿<script setup>
+<script setup>
 import { computed, onMounted, ref } from 'vue'
 import PageHead from '@/components/PageHead.vue'
 import TrendBars from '@/components/TrendBars.vue'
@@ -18,6 +18,17 @@ const pct = computed(() => {
   if (!data.value?.copies) return 0
   return Math.round((data.value.available / data.value.copies) * 100)
 })
+
+// 读者在首页也能自助借书，借阅人固定为本人
+const selfReader = computed(() =>
+  user.isAdmin || !user.userInfo.readerId
+    ? null
+    : {
+        id: user.userInfo.readerId,
+        realName: user.userInfo.realName,
+        maxBorrow: user.userInfo.maxBorrow
+      }
+)
 
 const categoryTotal = computed(() =>
   (data.value?.categoryStats || []).reduce((s, c) => s + c.total, 0) || 1
@@ -51,8 +62,8 @@ onMounted(load)
 <template>
   <div>
     <PageHead zh="概览" en="Overview" desc="馆藏、借出与到期情况。数字全部来自当前借阅记录。">
-      <button v-if="user.isAdmin" class="ef-btn go" type="button" @click="borrowOpen = true">
-        办理借书
+      <button class="ef-btn go" type="button" @click="borrowOpen = true">
+        {{ selfReader ? '自助借书' : '办理借书' }}
       </button>
       <button class="ef-btn" type="button" :disabled="loading" @click="load">刷新</button>
     </PageHead>
@@ -185,7 +196,7 @@ onMounted(load)
       </div>
     </template>
 
-    <BorrowDialog v-model="borrowOpen" @saved="load" />
+    <BorrowDialog v-model="borrowOpen" :self-reader="selfReader" @saved="load" />
   </div>
 </template>
 

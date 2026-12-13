@@ -1,4 +1,4 @@
-﻿<script setup>
+<script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import PageHead from '@/components/PageHead.vue'
 import StateTag from '@/components/StateTag.vue'
@@ -76,6 +76,17 @@ const daysLeft = (row) => {
 const canReturn = (row) => row.status !== 'returned'
 const canRenew = (row) => row.status === 'borrowing' && row.renewCount < 1
 
+// 读者进来就是自助模式：借阅人固定为本人
+const selfReader = computed(() =>
+  user.isAdmin || !user.userInfo.readerId
+    ? null
+    : {
+        id: user.userInfo.readerId,
+        realName: user.userInfo.realName,
+        maxBorrow: user.userInfo.maxBorrow
+      }
+)
+
 onMounted(load)
 watch(() => user.role, load)
 </script>
@@ -83,8 +94,8 @@ watch(() => user.role, load)
 <template>
   <div>
     <PageHead zh="借阅办理" en="Lending" desc="借出、归还、续借都在这一页完成。库存与额度由数据层校验，逾期当天自动标红。">
-      <button v-if="user.isAdmin" class="ef-btn go" type="button" @click="borrowOpen = true">
-        办理借书
+      <button class="ef-btn go" type="button" @click="borrowOpen = true">
+        {{ selfReader ? '自助借书' : '办理借书' }}
       </button>
       <button class="ef-btn" type="button" :disabled="borrowStore.loading" @click="load">刷新</button>
     </PageHead>
@@ -197,7 +208,7 @@ watch(() => user.role, load)
       </div>
     </section>
 
-    <BorrowDialog v-model="borrowOpen" @saved="load" />
+    <BorrowDialog v-model="borrowOpen" :self-reader="selfReader" @saved="load" />
   </div>
 </template>
 

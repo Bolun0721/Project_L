@@ -55,6 +55,20 @@ const fail = (code, message) => ({ code, message, data: null })
 
 const nextId = (rows) => (rows.length ? Math.max(...rows.map((r) => r.id)) + 1 : 1)
 
+/**
+ * 从 token 解析当前身份。token 形如 libris-token-101-xxxx，
+ * 解析不出来就当未登录（401），这样"读者只能给自己借书"才拦得住。
+ */
+function actorOf(db, auth) {
+  const raw = String(auth || '').replace(/^Bearer\s+/i, '')
+  const m = /^libris-token-(\d+)-/.exec(raw)
+  if (!m) return null
+  const user = db.users.find((u) => u.id === Number(m[1]))
+  if (!user) return null
+  const reader = db.readers.find((r) => r.username === user.username) || null
+  return { user, reader }
+}
+
 function paginate(rows, params) {
   const page = Math.max(1, Number(params.page) || 1)
   const pageSize = Math.max(1, Number(params.pageSize) || 10)
@@ -137,12 +151,15 @@ function statsOf(db) {
  * 唯一的路由分发点。
  * @returns {{code:number,message:string,data:any}}
  */
-function route(path, method, params, body, db) {
+function route(path, method, params, body, db, actor = null) {
   refreshOverdue(db)
   const idMatch = path.match(/^\/([a-z-]+)\/(\d+)(\/[a-z-]+)?$/)
   const resource = idMatch ? idMatch[1] : null
   const id = idMatch ? Number(idMatch[2]) : null
   const action = idMatch && idMatch[3] ? idMatch[3].slice(1) : null
+
+  // 读者身份只允许操作自己的借阅：馆员不受限
+  const selfReader = actor && actor.user.role !== 'admin' ? actor.reader : null
 
   // ---- 公开接口 ----
   if (path === '/health') return ok({ status: 'UP', mode: 'builtin-adapter', date: today() })
@@ -308,7 +325,15 @@ function route(path, method, params, body, db) {
   }
 
   if (path === '/borrows' && method === 'post') {
-    const reader = db.readers.find((r) => r.id === Number(body.readerId))
+    // 自助借书：读者只能给自己办；馆员可以替任意读者办
+    let targetId = body.readerId
+    if (selfReader) {
+      if (body.readerId && Number(body.readerId) !== selfReader.id) {
+        throw { code: 403, message: '读者只能为本人办理借阅' }
+      }
+      targetId = selfReader.id
+    }
+    const reader = db.readers.find((r) => r.id === Number(targetId))
     if (!reader) throw { code: 400, message: '请选择读者' }
     if (reader.status === 0) throw { code: 403, message: '该读者已停用，不可借阅' }
     const holding = db.borrows.filter((r) => r.readerId === reader.id && r.status !== 'returned').length
@@ -340,6 +365,7 @@ function route(path, method, params, body, db) {
   if (resource === 'borrows' && id !== null && action === 'return' && method === 'put') {
     const rec = db.borrows.find((r) => r.id === id)
     if (!rec) throw { code: 404, message: '记录不存在' }
+    if (selfReader && rec.readerId !== selfReader.id) throw { code: 403, message: '只能归还本人的借阅' }
     if (rec.returnDate) throw { code: 400, message: '该记录已归还' }
     const book = db.books.find((b) => b.id === rec.bookId)
     if (book) book.available = Math.min(book.total, book.available + 1)
@@ -351,6 +377,7 @@ function route(path, method, params, body, db) {
   if (resource === 'borrows' && id !== null && action === 'renew' && method === 'put') {
     const rec = db.borrows.find((r) => r.id === id)
     if (!rec) throw { code: 404, message: '记录不存在' }
+    if (selfReader && rec.readerId !== selfReader.id) throw { code: 403, message: '只能续借本人的借阅' }
     if (rec.returnDate) throw { code: 400, message: '已归还的记录不可续借' }
     if (rec.status === 'overdue') throw { code: 400, message: '已逾期，请先归还' }
     if (rec.renewCount >= 1) throw { code: 400, message: '每册仅可续借一次' }
@@ -441,11 +468,16 @@ export function createMockAdapter() {
       payload = fail(401, '登录已过期，请重新登录')
     } else {
       const db = loadDB()
-      try {
-        payload = route(path, method, params, body, db)
-        saveDB(db)
-      } catch (e) {
-        payload = fail(e.code || 400, e.message || '请求失败')
+      const actor = actorOf(db, auth)
+      if (!isPublic && !actor) {
+        payload = fail(401, '登录状态无效，请重新登录')
+      } else {
+        try {
+          payload = route(path, method, params, body, db, actor)
+          saveDB(db)
+        } catch (e) {
+          payload = fail(e.code || 400, e.message || '请求失败')
+        }
       }
     }
 

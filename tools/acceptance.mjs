@@ -37,6 +37,10 @@ const today = () => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
 
+/** 默认用馆员 token；读者自助相关用例显式传 readerToken */
+let adminToken = ''
+let readerToken = ''
+
 async function req(method, url, { params, data, token } = {}) {
   const res = await adapter({
     method,
@@ -44,7 +48,7 @@ async function req(method, url, { params, data, token } = {}) {
     baseURL: '/api',
     params,
     data: data ? JSON.stringify(data) : undefined,
-    headers: token === null ? {} : { Authorization: token || 'test-token' }
+    headers: token === null ? {} : { Authorization: token || adminToken }
   })
   return res.data
 }
@@ -63,12 +67,16 @@ console.log('\n== 认证 ==')
 const bad = await req('POST', '/auth/login', { data: { username: 'admin', password: 'wrong' }, token: null })
 check('错误密码被拒绝（code 400）', bad.code === 400, JSON.stringify(bad))
 const login = await req('POST', '/auth/login', { data: { username: 'admin', password: 'admin123' }, token: null })
+adminToken = login.data.token
 check('馆员登录成功并拿到 token', login.code === 200 && /^libris-token-/.test(login.data.token))
 check('返回信息不含密码', login.data.userInfo.password === undefined)
 const readerLogin = await req('POST', '/auth/login', { data: { username: 'reader', password: 'reader123' }, token: null })
+readerToken = readerLogin.data.token
 check('读者登录成功且角色为 reader', readerLogin.data.userInfo.role === 'reader')
 const noAuth = await req('GET', '/books', { token: null })
 check('未带 token 访问接口返回 401', noAuth.code === 401, JSON.stringify(noAuth))
+const badToken = await req('GET', '/books', { token: 'libris-token-999-x' })
+check('token 解析不出用户时返回 401', badToken.code === 401, JSON.stringify(badToken))
 
 console.log('\n== 图书检索与分页 ==')
 const p1 = await req('GET', '/books', { params: { page: 1, pageSize: 10 } })
@@ -135,6 +143,29 @@ const overdueRow = (await req('GET', '/borrows', { params: { status: 'overdue', 
 check('存在逾期记录且应还日早于今天', Boolean(overdueRow) && overdueRow.dueDate < today(), JSON.stringify(overdueRow?.dueDate))
 const renewOverdue = await req('PUT', `/borrows/${overdueRow.id}/renew`)
 check('逾期记录不可续借', renewOverdue.code === 400 && renewOverdue.message.includes('逾期'), JSON.stringify(renewOverdue))
+
+console.log('\n== 读者自助借阅 ==')
+// 读者给自己借（不传 readerId，由 token 决定借阅人）
+const selfBorrow = await req('POST', '/borrows', { data: { bookId: 10 }, token: readerToken })
+check('读者自助借书成功（借阅人=本人）', selfBorrow.code === 200 && selfBorrow.data.readerId === 102, JSON.stringify(selfBorrow))
+const selfAgain = await req('POST', '/borrows', { data: { readerId: 102, bookId: 12 }, token: readerToken })
+check('读者显式传自己的 readerId 也可以', selfAgain.code === 200 && selfAgain.data.readerId === 102, JSON.stringify(selfAgain))
+// 读者给自己以外的人借
+const forOther = await req('POST', '/borrows', { data: { readerId: 103, bookId: 14 }, token: readerToken })
+check('读者替他人借书被拒绝（403）', forOther.code === 403 && forOther.message.includes('本人'), JSON.stringify(forOther))
+// 读者操作别人的记录
+const othersRow = (await req('GET', '/borrows', { params: { readerId: 103, status: 'borrowing', pageSize: 5 } })).data.list[0]
+const returnOther = await req('PUT', `/borrows/${othersRow.id}/return`, { token: readerToken })
+check('读者归还他人的借阅被拒绝（403）', returnOther.code === 403, JSON.stringify(returnOther))
+const renewOther = await req('PUT', `/borrows/${othersRow.id}/renew`, { token: readerToken })
+check('读者续借他人的借阅被拒绝（403）', renewOther.code === 403, JSON.stringify(renewOther))
+// 读者操作自己的记录
+const ownRow = (await req('GET', '/borrows', { params: { readerId: 102, status: 'borrowing', pageSize: 5 } })).data.list[0]
+const returnOwn = await req('PUT', `/borrows/${ownRow.id}/return`, { token: readerToken })
+check('读者归还本人的借阅成功', returnOwn.code === 200 && returnOwn.data.readerId === 102, JSON.stringify(returnOwn))
+// 馆员仍可替任意读者办理
+const adminForOther = await req('POST', '/borrows', { data: { readerId: 106, bookId: 14 } })
+check('馆员仍可替读者办理借阅', adminForOther.code === 200 && adminForOther.data.readerId === 106, JSON.stringify(adminForOther))
 
 console.log('\n== 图书维护 ==')
 const created = await req('POST', '/books', { data: { title: '测试书', author: '测试作者', categoryId: 2, total: 2 } })
