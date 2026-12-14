@@ -25,10 +25,10 @@ const spaFallback = () => ({
 })
 
 export default defineConfig(({ mode }) => {
-  // 本地 npm run build 默认 base='/'；GitHub Pages 用 npm run build:pages（.env.pages 里 VITE_BASE=/Project_L/）
+  // 本地 npm run build 默认 base='/'；GitHub Pages 用 npm run build:pages（mode=pages）时自动取 /Project_L/
   const env = loadEnv(mode, process.cwd(), '')
   return {
-    base: env.VITE_BASE || '/',
+    base: env.VITE_BASE || (mode === 'pages' ? '/Project_L/' : '/'),
     plugins: [
       vue(),
       // Element Plus 按需导入：只有用到的组件/函数进入打包结果

@@ -25,14 +25,13 @@ Thumbs.db
 *.sw?
 
 # 本地环境与临时文件
-.env.local
-.env.*.local
+.env
+.env.*
 .tmp-*
 *.tsbuildinfo
 
 # 报告生成的中间产物
-docs/_assets/adapter.bundle.mjs
-docs/_template-structure.txt
+docs/
 .dsh-office-*/
 
 # 工作区里的其他项目（不属于本仓库）
@@ -43,3 +42,5 @@ WhaleArks/
 
 # 文档不进入版本库（本地保留）
 *.docx
+项目方案规划.md
+项目进展.md
