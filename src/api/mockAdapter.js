@@ -160,6 +160,9 @@ function route(path, method, params, body, db, actor = null) {
 
   // 读者身份只允许操作自己的借阅：馆员不受限
   const selfReader = actor && actor.user.role !== 'admin' ? actor.reader : null
+  const requireAdmin = () => {
+    if (actor && actor.user.role !== 'admin') throw { code: 403, message: '仅馆员可执行该操作' }
+  }
 
   // ---- 公开接口 ----
   if (path === '/health') return ok({ status: 'UP', mode: 'builtin-adapter', date: today() })
@@ -171,7 +174,9 @@ function route(path, method, params, body, db, actor = null) {
     if (!u) throw { code: 400, message: '账号或密码错误' }
     const reader = db.readers.find((r) => r.username === u.username)
     if (reader && reader.status === 0) throw { code: 403, message: '该账号已停用，请联系馆员' }
-    const { password, ...userInfo } = u
+    // 不返回密码：复制一份再删掉 password 字段
+    const userInfo = { ...u }
+    delete userInfo.password
     return ok({
       token: `libris-token-${u.id}-${Date.now().toString(36)}`,
       userInfo: { ...userInfo, readerId: reader ? reader.id : null, maxBorrow: reader?.maxBorrow ?? 5 }
@@ -206,6 +211,7 @@ function route(path, method, params, body, db, actor = null) {
   }
 
   if (path === '/books' && method === 'post') {
+    requireAdmin()
     if (!body.title || !body.author) throw { code: 400, message: '书名和作者不能为空' }
     if (body.isbn && db.books.some((b) => b.isbn === body.isbn)) throw { code: 400, message: '该 ISBN 已存在' }
     const cat = db.categories.find((c) => c.id === Number(body.categoryId))
@@ -236,6 +242,7 @@ function route(path, method, params, body, db, actor = null) {
   }
 
   if (resource === 'books' && id !== null && method === 'put') {
+    requireAdmin()
     const row = db.books.find((b) => b.id === id)
     if (!row) throw { code: 404, message: '图书不存在' }
     const holding = db.borrows.filter((r) => r.bookId === id && r.status !== 'returned').length
@@ -253,6 +260,7 @@ function route(path, method, params, body, db, actor = null) {
   }
 
   if (resource === 'books' && id !== null && method === 'delete') {
+    requireAdmin()
     const row = db.books.find((b) => b.id === id)
     if (!row) throw { code: 404, message: '图书不存在' }
     if (db.borrows.some((r) => r.bookId === id && r.status !== 'returned')) {
@@ -275,6 +283,7 @@ function route(path, method, params, body, db, actor = null) {
   }
 
   if (path === '/categories' && method === 'post') {
+    requireAdmin()
     if (!body.name) throw { code: 400, message: '分类名称不能为空' }
     if (db.categories.some((c) => c.name === body.name)) throw { code: 400, message: '分类已存在' }
     const item = {
@@ -288,6 +297,7 @@ function route(path, method, params, body, db, actor = null) {
   }
 
   if (resource === 'categories' && id !== null && method === 'put') {
+    requireAdmin()
     const row = db.categories.find((c) => c.id === id)
     if (!row) throw { code: 404, message: '分类不存在' }
     Object.assign(row, { name: body.name ?? row.name, code: body.code ?? row.code, sort: Number(body.sort ?? row.sort) })
@@ -298,6 +308,7 @@ function route(path, method, params, body, db, actor = null) {
   }
 
   if (resource === 'categories' && id !== null && method === 'delete') {
+    requireAdmin()
     if (db.books.some((b) => b.categoryId === id)) throw { code: 400, message: '该分类下还有图书，不可删除' }
     db.categories = db.categories.filter((c) => c.id !== id)
     return ok(null)
@@ -305,7 +316,9 @@ function route(path, method, params, body, db, actor = null) {
 
   // ---- 借阅 ----
   if (path === '/borrows' && method === 'get') {
-    const { status = '', keyword = '', readerId = '' } = params
+    const { status = '', keyword = '' } = params
+    // 读者只能看自己的借阅，忽略前端传来的 readerId
+    const readerId = selfReader ? selfReader.id : params.readerId || ''
     let rows = db.borrows.filter((r) => {
       if (status && r.status !== status) return false
       if (readerId && r.readerId !== Number(readerId)) return false
@@ -389,8 +402,9 @@ function route(path, method, params, body, db, actor = null) {
   // ---- 读者 ----
   if (path === '/readers' && method === 'get') {
     const { keyword = '', status = '' } = params
-    const rows = db.readers
+    let rows = db.readers
       .filter((r) => {
+        if (selfReader && r.id !== selfReader.id) return false
         if (status !== '' && String(r.status) !== String(status)) return false
         if (keyword && !r.realName.includes(keyword) && !r.username.includes(keyword)) return false
         return true
@@ -405,6 +419,7 @@ function route(path, method, params, body, db, actor = null) {
   }
 
   if (path === '/readers' && method === 'post') {
+    requireAdmin()
     if (!body.realName || !body.username) throw { code: 400, message: '姓名和账号不能为空' }
     if (db.readers.some((r) => r.username === body.username)) throw { code: 400, message: '账号已存在' }
     const item = {
@@ -421,6 +436,7 @@ function route(path, method, params, body, db, actor = null) {
   }
 
   if (resource === 'readers' && id !== null && method === 'put') {
+    requireAdmin()
     const row = db.readers.find((r) => r.id === id)
     if (!row) throw { code: 404, message: '读者不存在' }
     if (body.status === 0 && db.borrows.some((r) => r.readerId === id && r.status !== 'returned')) {
@@ -438,8 +454,11 @@ function route(path, method, params, body, db, actor = null) {
 
   // ---- 演示数据重置 ----
   if (path === '/admin/reset' && method === 'post') {
-    const db2 = resetDB()
-    return ok({ borrows: db2.borrows.length, books: db2.books.length })
+    // resetDB 会重建 localStorage，但 adapter 随后会 saveDB(db)；
+    // 这里把新数据回填进 db，否则旧数据会被原样写回去，重置形同虚设
+    const fresh = resetDB()
+    Object.assign(db, fresh)
+    return ok({ borrows: fresh.borrows.length, books: fresh.books.length })
   }
 
   throw { code: 404, message: `接口不存在：${method.toUpperCase()} ${path}` }

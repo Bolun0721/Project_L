@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, watch } from 'vue'
 import PageHead from '@/components/PageHead.vue'
 import StateTag from '@/components/StateTag.vue'
 import EmptyBlock from '@/components/EmptyBlock.vue'

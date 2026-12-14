@@ -37,3 +37,6 @@ docs/_template-structure.txt
 
 # 工作区里的其他项目（不属于本仓库）
 WhaleArks/
+
+# 打包产物
+*.zip
